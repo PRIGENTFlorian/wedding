@@ -190,6 +190,29 @@
   html { scroll-behavior: auto; }
 }
 
+.invitation-personnelle {
+  max-width: 540px;
+  margin: 0 auto 24px;
+  padding: 14px 22px;
+  border-block: 1px solid #ffffff66;
+  text-shadow: 0 2px 12px #21050d99;
+}
+.invitation-personnelle p {
+  margin: 0;
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.invitation-personnelle strong {
+  display: block;
+  margin: 2px 0;
+  font: 500 clamp(1.7rem, 5vw, 2.5rem) "Cormorant Garamond", serif;
+}
+.invitation-personnelle span {
+  display: block;
+  font-size: .78rem;
+}
+
 /* Informations pratiques : mobile first, cartes alimentées par practicalInfos */
 #practical-info-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1060px;margin-inline:auto}
 #practical-info-cards .practical-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 20px 28px;border:1px solid #B99B6255;border-radius:14px;background:#fffaf5;text-align:center;box-shadow:0 8px 24px #4c14260c}

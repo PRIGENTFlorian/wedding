@@ -3,6 +3,95 @@ function tick(){const d=weddingDate-new Date();if(d<=0)return;const vals=[Math.f
 const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("visible")),{threshold:.12});document.querySelectorAll(".reveal").forEach(e=>obs.observe(e));
 const menu=document.querySelector(".menu"),links=document.querySelector(".links");menu.onclick=()=>links.classList.toggle("open");links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
 const box=document.getElementById("lightbox"),pic=box.querySelector("img");document.querySelectorAll(".gallery-item").forEach(b=>b.onclick=()=>{pic.src=b.dataset.image;box.showModal()});box.querySelector("button").onclick=()=>box.close();box.onclick=e=>e.target===box&&box.close();
+
+/* Invitations personnalisées
+ * Le lien doit contenir ?invite=CODE.
+ * Les données sont lues depuis l'onglet publié en CSV.
+ */
+const guestListUrl =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzBZ73RCzdztMxVx_nZFO8LRnOL9QTWGqS6iXu1Ed6W8PsmOz-J2-fPTaG9nSK7XbwSfnvy2EZljae/pub?output=csv";
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let value = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"') {
+      if (quoted && text[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (char === "," && !quoted) {
+      row.push(value);
+      value = "";
+    } else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && text[i + 1] === "\n") i++;
+      row.push(value);
+      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      row = [];
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+  row.push(value);
+  if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+async function loadPersonalInvitation() {
+  const code = new URLSearchParams(window.location.search).get("invite");
+  if (!code) return;
+
+  const invitation = document.getElementById("invitation-personnelle");
+  const family = document.getElementById("invitation-famille");
+  const people = document.getElementById("invitation-personnes");
+
+  try {
+    const response = await fetch(guestListUrl);
+    if (!response.ok) throw new Error("Liste des invités inaccessible");
+
+    const rows = parseCsv(await response.text());
+    if (rows.length < 2) throw new Error("Liste des invités vide");
+
+    const headers = rows[0].map((header) =>
+      header.trim().replace(/^\uFEFF/, "").toLowerCase()
+    );
+    const codeIndex = headers.indexOf("code");
+    const familyIndex = headers.indexOf("nom_famille");
+    const peopleIndex = headers.indexOf("prenoms");
+
+    if (codeIndex < 0 || familyIndex < 0 || peopleIndex < 0) {
+      throw new Error("Colonnes CSV invalides");
+    }
+
+    const guest = rows.slice(1).find((row) =>
+      (row[codeIndex] || "").trim() === code.trim()
+    );
+    if (!guest) throw new Error("Invitation inconnue");
+
+    const familyName = (guest[familyIndex] || "").trim();
+    const names = (guest[peopleIndex] || "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
+
+    family.textContent = familyName;
+    people.textContent = names.length
+      ? `Pour ${names.join(", ")}`
+      : "";
+    invitation.hidden = false;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+loadPersonalInvitation();
 /* Programme modulaire
  * Pour ajouter, retirer ou réordonner une étape, modifiez uniquement ce tableau.
  * time, title, description et image sont indépendants du HTML.
