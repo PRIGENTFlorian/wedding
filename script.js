@@ -3,9 +3,6 @@ function tick(){const d=weddingDate-new Date();if(d<=0)return;const vals=[Math.f
 const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("visible")),{threshold:.12});document.querySelectorAll(".reveal").forEach(e=>obs.observe(e));
 const menu=document.querySelector(".menu"),links=document.querySelector(".links");menu.onclick=()=>links.classList.toggle("open");links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
 const box=document.getElementById("lightbox"),pic=box.querySelector("img");document.querySelectorAll(".gallery-item").forEach(b=>b.onclick=()=>{pic.src=b.dataset.image;box.showModal()});box.querySelector("button").onclick=()=>box.close();box.onclick=e=>e.target===box&&box.close();
-document.getElementById("google-form-link").onclick=e=>{if(e.currentTarget.getAttribute("href")==="#"){e.preventDefault();alert("Ajoutez le lien de votre Google Form dans index.html.")}};
-
-
 /* Programme modulaire
  * Pour ajouter, retirer ou réordonner une étape, modifiez uniquement ce tableau.
  * time, title, description et image sont indépendants du HTML.

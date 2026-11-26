@@ -10,15 +10,12 @@ Informations intégrées :
 - Réponse avant le 14 janvier 2027
 - Horaires encore à définir
 
-## Ajouter le Google Form
+## Modifier le Google Form
 
-Dans `index.html`, recherchez :
+Dans `index.html`, recherchez la valeur `src` de l’élément `.google-form`.
+Remplacez son URL par le lien public du formulaire avec le paramètre `embedded=true`, par exemple :
 
-`id="google-form-link" href="#"`
-
-Remplacez `#` par votre lien, par exemple :
-
-`href="https://forms.gle/xxxxxxxx"`
+`src="https://docs.google.com/forms/d/e/xxxxxxxx/viewform?embedded=true"`
 
 ## Mise en ligne
 
