@@ -82,9 +82,8 @@ async function loadPersonalInvitation() {
       .filter(Boolean);
 
     family.textContent = familyName;
-    people.textContent = names.length
-      ? `Pour ${names.join(", ")}`
-      : "";
+    family.hidden = !familyName;
+    people.textContent = names.join(", ");
     invitation.hidden = false;
   } catch (error) {
     console.error(error);
