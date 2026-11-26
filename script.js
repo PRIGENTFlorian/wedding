@@ -10,7 +10,7 @@ const box=document.getElementById("lightbox"),pic=box.querySelector("img");docum
 const guestListUrl =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzBZ73RCzdztMxVx_nZFO8LRnOL9QTWGqS6iXu1Ed6W8PsmOz-J2-fPTaG9nSK7XbwSfnvy2EZljae/pub?gid=0&single=true&output=csv";
 const sharedGuestPassword = "140527";
-const rsvpAppUrl = "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const rsvpAppUrl = "https://script.google.com/macros/s/AKfycbzOhlCitYPfCy7WZTAGe9_k7vfZLW3WPyzmPMgPFRaNRUF0DMG5-yA0jKFc6mcXVfbQqA/exec";
 
 function openRsvpForm(identifier, password) {
   const frame = document.getElementById("custom-rsvp-frame");
