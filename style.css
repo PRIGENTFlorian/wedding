@@ -249,6 +249,10 @@
     linear-gradient(#21050dcc, #5d142dbf),
     url("assets/castle.jpeg") center/cover no-repeat;
 }
+.login-gate[hidden],
+#site-content[hidden] {
+  display: none;
+}
 .login-card {
   width: min(100%, 480px);
   padding: clamp(30px, 7vw, 56px);
