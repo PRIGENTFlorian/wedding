@@ -8,8 +8,30 @@ const box=document.getElementById("lightbox"),pic=box.querySelector("img");docum
  * Ne pas utiliser cette vérification pour protéger des données confidentielles.
  */
 const guestListUrl =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzBZ73RCzdztMxVx_nZFO8LRnOL9QTWGqS6iXu1Ed6W8PsmOz-J2-fPTaG9nSK7XbwSfnvy2EZljae/pub?output=csv";
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzBZ73RCzdztMxVx_nZFO8LRnOL9QTWGqS6iXu1Ed6W8PsmOz-J2-fPTaG9nSK7XbwSfnvy2EZljae/pub?gid=0&single=true&output=csv";
 const sharedGuestPassword = "140527";
+const rsvpAppUrl = "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+function openRsvpForm(identifier, password) {
+  const frame = document.getElementById("custom-rsvp-frame");
+  const setupMessage = document.getElementById("rsvp-setup-message");
+  if (!rsvpAppUrl.startsWith("https://script.google.com/macros/s/")) {
+    setupMessage.hidden = false;
+    frame.hidden = true;
+    return;
+  }
+
+  setupMessage.hidden = true;
+  frame.hidden = false;
+  frame.addEventListener("load", () => {
+    frame.contentWindow.postMessage({
+      type: "wedding-login",
+      identifier,
+      password
+    }, "*");
+  });
+  frame.src = rsvpAppUrl;
+}
 
 function parseCsv(text) {
   const rows = [];
@@ -106,6 +128,7 @@ async function handleGuestLogin(event) {
     family.hidden = true;
     people.textContent = names.join(", ");
     invitation.hidden = false;
+    openRsvpForm(identifierInput.value.trim(), passwordInput.value);
     document.getElementById("login-gate").hidden = true;
     document.getElementById("site-content").hidden = false;
     message.textContent = "";
