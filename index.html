@@ -11,6 +11,23 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<section class="login-gate" id="login-gate" aria-labelledby="login-title">
+  <div class="login-card">
+    <p class="eyebrow">Invitation personnelle</p>
+    <h2 id="login-title">Bienvenue</h2>
+    <p>Connectez-vous avec l’identifiant indiqué sur votre invitation et le mot de passe commun.</p>
+    <form id="login-form">
+      <label for="guest-id">Identifiant</label>
+      <input id="guest-id" name="username" type="text" autocomplete="username" required>
+      <label for="guest-password">Mot de passe</label>
+      <input id="guest-password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button primary" type="submit">Se connecter</button>
+      <p class="login-message" id="login-message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="login-disclaimer">Cet écran est une commodité, pas une protection sécurisée des données.</p>
+  </div>
+</section>
+<div id="site-content" hidden>
 <header class="hero" id="accueil">
   <nav class="nav">
     <a class="brand" href="#accueil">L<span>&</span>F</a>
@@ -76,6 +93,7 @@
 <footer><span>✦</span><p>Merci de célébrer cette journée à nos côtés.</p><div>Lucie <i>&</i> Florian</div><p>14 mai 2027</p></footer>
 
 <dialog id="lightbox"><button aria-label="Fermer">×</button><img src="" alt="Photo agrandie"></dialog>
+</div>
 <script src="script.js"></script>
 </body>
 </html>

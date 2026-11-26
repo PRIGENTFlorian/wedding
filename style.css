@@ -239,3 +239,75 @@
 @media (max-width: 560px) {
   .google-form { height: 1050px; }
 }
+
+.login-gate {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+  background:
+    linear-gradient(#21050dcc, #5d142dbf),
+    url("assets/castle.jpeg") center/cover no-repeat;
+}
+.login-card {
+  width: min(100%, 480px);
+  padding: clamp(30px, 7vw, 56px);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.login-card h2 {
+  margin-bottom: 14px;
+  font-size: clamp(2.8rem, 8vw, 4rem);
+}
+.login-card > p:not(.eyebrow):not(.login-disclaimer) {
+  color: var(--muted);
+  font-size: .9rem;
+}
+#login-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+  text-align: left;
+}
+#login-form label {
+  color: var(--burgundy-dark);
+  font-size: .75rem;
+  font-weight: 600;
+}
+#login-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+}
+#login-form input:focus-visible {
+  outline: 3px solid var(--olive);
+  outline-offset: 2px;
+}
+#login-form .button {
+  width: 100%;
+  margin-top: 10px;
+  border: 0;
+  cursor: pointer;
+}
+#login-form .button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+.login-message {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--burgundy);
+  font-size: .8rem;
+  text-align: center;
+}
+.login-disclaimer {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: .68rem;
+}

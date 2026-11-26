@@ -4,12 +4,12 @@ const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.
 const menu=document.querySelector(".menu"),links=document.querySelector(".links");menu.onclick=()=>links.classList.toggle("open");links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
 const box=document.getElementById("lightbox"),pic=box.querySelector("img");document.querySelectorAll(".gallery-item").forEach(b=>b.onclick=()=>{pic.src=b.dataset.image;box.showModal()});box.querySelector("button").onclick=()=>box.close();box.onclick=e=>e.target===box&&box.close();
 
-/* Invitations personnalisées
- * Le lien doit contenir ?invite=CODE.
- * Les données sont lues depuis l'onglet publié en CSV.
+/* Connexion de convenance uniquement : GitHub Pages expose ce code et le CSV.
+ * Ne pas utiliser cette vérification pour protéger des données confidentielles.
  */
 const guestListUrl =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzBZ73RCzdztMxVx_nZFO8LRnOL9QTWGqS6iXu1Ed6W8PsmOz-J2-fPTaG9nSK7XbwSfnvy2EZljae/pub?output=csv";
+const sharedGuestPassword = "140527";
 
 function parseCsv(text) {
   const rows = [];
@@ -44,10 +44,30 @@ function parseCsv(text) {
   return rows;
 }
 
-async function loadPersonalInvitation() {
-  const code = new URLSearchParams(window.location.search).get("invite");
-  if (!code) return;
+async function handleGuestLogin(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const identifierInput = document.getElementById("guest-id");
+  const passwordInput = document.getElementById("guest-password");
+  const message = document.getElementById("login-message");
+  const submitButton = form.querySelector('button[type="submit"]');
+  const identifier = identifierInput.value.trim().toLocaleLowerCase("fr");
 
+  message.textContent = "";
+  if (!identifier) {
+    message.textContent = "Veuillez saisir votre identifiant.";
+    identifierInput.focus();
+    return;
+  }
+
+  if (passwordInput.value !== sharedGuestPassword) {
+    message.textContent = "Identifiant ou mot de passe incorrect.";
+    passwordInput.select();
+    return;
+  }
+
+  submitButton.disabled = true;
+  message.textContent = "Vérification en cours…";
   const invitation = document.getElementById("invitation-personnelle");
   const family = document.getElementById("invitation-famille");
   const people = document.getElementById("invitation-personnes");
@@ -62,35 +82,44 @@ async function loadPersonalInvitation() {
     const headers = rows[0].map((header) =>
       header.trim().replace(/^\uFEFF/, "").toLowerCase()
     );
-    const codeIndex = headers.indexOf("code");
-    const familyIndex = headers.indexOf("nom_famille");
-    const peopleIndex = headers.indexOf("prenoms");
+    const idIndex = headers.indexOf("id");
+    const firstNameIndex = headers.indexOf("prenom");
 
-    if (codeIndex < 0 || familyIndex < 0 || peopleIndex < 0) {
+    if (idIndex < 0 || firstNameIndex < 0) {
       throw new Error("Colonnes CSV invalides");
     }
 
-    const guest = rows.slice(1).find((row) =>
-      (row[codeIndex] || "").trim() === code.trim()
-    );
-    if (!guest) throw new Error("Invitation inconnue");
+    const guests = rows.slice(1).filter((row) => {
+      const id = (row[idIndex] || "").trim();
+      const firstName = (row[firstNameIndex] || "").trim();
+      const login = id || firstName;
+      return login.toLocaleLowerCase("fr") === identifier;
+    });
+    if (!guests.length) throw new Error("Invitation inconnue");
 
-    const familyName = (guest[familyIndex] || "").trim();
-    const names = (guest[peopleIndex] || "")
-      .split(",")
-      .map((name) => name.trim())
+    const names = guests
+      .map((guest) => (guest[firstNameIndex] || "").trim())
       .filter(Boolean);
 
-    family.textContent = familyName;
-    family.hidden = !familyName;
+    if (!names.length) throw new Error("Aucun prénom pour cette invitation");
+
+    family.hidden = true;
     people.textContent = names.join(", ");
     invitation.hidden = false;
+    document.getElementById("login-gate").hidden = true;
+    document.getElementById("site-content").hidden = false;
+    message.textContent = "";
   } catch (error) {
     console.error(error);
+    message.textContent = error.message === "Invitation inconnue"
+      ? "Identifiant ou mot de passe incorrect."
+      : "Impossible de vérifier l’invitation. Réessayez plus tard.";
+  } finally {
+    submitButton.disabled = false;
   }
 }
 
-loadPersonalInvitation();
+document.getElementById("login-form").addEventListener("submit", handleGuestLogin);
 /* Programme modulaire
  * Pour ajouter, retirer ou réordonner une étape, modifiez uniquement ce tableau.
  * time, title, description et image sont indépendants du HTML.

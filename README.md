@@ -17,17 +17,13 @@ Remplacez son URL par le lien public du formulaire avec le paramètre `embedded=
 
 `src="https://docs.google.com/forms/d/e/xxxxxxxx/viewform?embedded=true"`
 
-## Invitations personnalisées
+## Connexion des invités
 
-Le lien d’une invitation utilise un code présent dans la feuille Google Sheets publiée :
+L’écran de connexion lit la feuille Google Sheets publiée en CSV. L’identifiant d’une personne est la valeur de `Id` lorsqu’elle est renseignée ; sinon, c’est son `Prenom`. Les personnes partageant un même `Id` sont affichées ensemble.
 
-`https://votre-site.github.io/?invite=CODE`
+La feuille attend les colonnes `Id`, `Prenom`, `Presence`, `Alimentation` et `Note`. Le mot de passe commun est configuré dans `script.js`.
 
-La feuille publiée doit contenir les colonnes :
-
-- `code` : code privé et aléatoire de l’invitation
-- `nom_famille` : nom affiché dans l’en-tête
-- `prenoms` : prénoms séparés par des virgules
+**Limite importante :** GitHub Pages est un hébergement statique. Le mot de passe et les données CSV sont accessibles depuis le navigateur ; cet écran ne constitue donc pas une authentification sécurisée et ne doit pas servir à protéger des informations confidentielles.
 
 ## Mise en ligne
 
