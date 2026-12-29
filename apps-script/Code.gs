@@ -114,23 +114,6 @@ function hasGuestAlreadySubmitted(keys, firstName, lastName) {
     keys.has(JSON.stringify(["legacy", fullName]));
 }
 
-function checkGuestAlreadySubmitted(payload) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    throw new Error("Invité invalide.");
-  }
-
-  const firstName = String(payload.firstName || "").trim().slice(0, 100);
-  const lastName = String(payload.lastName || "").trim().slice(0, 100);
-  if (!firstName || !lastName) {
-    throw new Error("Indiquez le prénom et le nom de l’invité.");
-  }
-
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  const responseSheet = spreadsheet.getSheetByName(RESPONSE_SHEET_NAME);
-  const submittedGuestKeys = getSubmittedGuestKeys(responseSheet);
-  return { exists: hasGuestAlreadySubmitted(submittedGuestKeys, firstName, lastName) };
-}
-
 function submitRsvp(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     throw new Error("Réponse invalide.");
@@ -141,10 +124,9 @@ function submitRsvp(payload) {
     throw new Error(`Une réponse doit contenir entre 1 et ${MAX_GUESTS_PER_RESPONSE} invités.`);
   }
 
-  const namesInRequest = new Set();
   const guests = payload.guests.map((guest, index) => {
     if (!guest || typeof guest !== "object" || Array.isArray(guest)) {
-      throw new Error(`Les informations de l’invité ${index + 1} sont invalides.`);
+      throw new Error(`Les informations ${index + 1} sont invalides.`);
     }
 
     const firstName = String(guest.firstName || "").trim().slice(0, 100);
@@ -153,18 +135,13 @@ function submitRsvp(payload) {
     const food = String(guest.food || "").trim().slice(0, 500);
     const music = String(guest.music || "").trim().slice(0, 200);
     if (!firstName) {
-      throw new Error(`Indiquez le prénom de l’invité ${index + 1}.`);
+      throw new Error(`Indiquez le prénom ${index + 1}.`);
     }
     if (!lastName) {
-      throw new Error(`Indiquez le nom de famille de l’invité ${index + 1}.`);
+      throw new Error(`Indiquez le nom de famille ${index + 1}.`);
     }
-    const nameKey = guestNameKey(firstName, lastName);
-    if (namesInRequest.has(nameKey)) {
-      throw new Error(`${firstName} ${lastName} est indiqué plusieurs fois dans cette réponse.`);
-    }
-    namesInRequest.add(nameKey);
     if (!["yes", "no"].includes(attendance)) {
-      throw new Error(`Indiquez la présence de l’invité ${index + 1}.`);
+      throw new Error(`Indiquez la présence ${index + 1}.`);
     }
 
     return {
@@ -191,33 +168,48 @@ function submitRsvp(payload) {
     ensureResponseSchema(responseSheet);
 
     const submittedGuestKeys = getSubmittedGuestKeys(responseSheet);
-    const alreadySubmittedGuest = guests.find((guest) =>
-      hasGuestAlreadySubmitted(submittedGuestKeys, guest.firstName, guest.lastName));
-    if (alreadySubmittedGuest) {
-      throw new Error(
-        `Une réponse a déjà été enregistrée pour ${alreadySubmittedGuest.firstName} ${alreadySubmittedGuest.lastName}.`
-      );
+    const namesInRequest = new Set();
+    const duplicateNames = new Set();
+    const repeatedNames = new Set();
+    const guestsToSave = guests.filter((guest) => {
+      const key = guestNameKey(guest.firstName, guest.lastName);
+      if (hasGuestAlreadySubmitted(submittedGuestKeys, guest.firstName, guest.lastName)) {
+        duplicateNames.add(`${guest.firstName} ${guest.lastName}`);
+        return false;
+      }
+      if (namesInRequest.has(key)) {
+        repeatedNames.add(`${guest.firstName} ${guest.lastName}`);
+        return false;
+      }
+      namesInRequest.add(key);
+      return true;
+    });
+
+    if (guestsToSave.length > 0) {
+      const rows = guestsToSave.map((guest) => [
+        guest.firstName,
+        guest.lastName,
+        guest.attendance,
+        guest.food,
+        guest.music,
+        note,
+        requestId,
+        submittedAt
+      ]);
+      responseSheet.getRange(
+        responseSheet.getLastRow() + 1,
+        1,
+        rows.length,
+        RESPONSE_HEADERS.length
+      ).setValues(rows);
     }
 
-    const rows = guests.map((guest) => [
-      guest.firstName,
-      guest.lastName,
-      guest.attendance,
-      guest.food,
-      guest.music,
-      note,
-      requestId,
-      submittedAt
-    ]);
-    responseSheet.getRange(
-      responseSheet.getLastRow() + 1,
-      1,
-      rows.length,
-      RESPONSE_HEADERS.length
-    ).setValues(rows);
+    return {
+      savedCount: guestsToSave.length,
+      duplicateGuests: Array.from(duplicateNames),
+      repeatedGuests: Array.from(repeatedNames)
+    };
   } finally {
     lock.releaseLock();
   }
-
-  return { saved: true, guestCount: guests.length };
 }
