@@ -28,6 +28,7 @@
         border: 1px solid var(--line);
         border-radius: 8px;
       }
+      .name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       legend { padding: 0 8px; color: var(--burgundy); font-weight: 700; }
       .field { display: grid; gap: 6px; margin: 10px 0; }
       .field label { font-weight: 600; }
@@ -72,6 +73,9 @@
         outline-offset: 2px;
       }
       [hidden] { display: none !important; }
+      @media (max-width: 520px) {
+        .name-fields { grid-template-columns: 1fr; gap: 0; }
+      }
     </style>
   </head>
   <body>
@@ -89,9 +93,15 @@
       <template id="guest-template">
         <fieldset class="guest-card" data-guest>
           <legend>Invité <span data-guest-number></span></legend>
-          <div class="field">
-            <label data-name-label>Nom et prénom</label>
-            <input data-name type="text" maxlength="200" autocomplete="off" required>
+          <div class="name-fields">
+            <div class="field">
+              <label data-first-name-label>Prénom</label>
+              <input data-first-name type="text" maxlength="100" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label data-last-name-label>Nom</label>
+              <input data-last-name type="text" maxlength="100" autocomplete="off" required>
+            </div>
           </div>
           <fieldset class="attendance">
             <legend>Serez-vous présent(e) ?</legend>
@@ -107,6 +117,10 @@
           <div class="field" data-food-field hidden>
             <label data-food-label>Allergie ou régime alimentaire (facultatif)</label>
             <input data-food type="text" maxlength="500" autocomplete="off">
+          </div>
+          <div class="field" data-music-field hidden>
+            <label data-music-label>Quelle musique aimeriez-vous entendre le jour du mariage ? (facultatif)</label>
+            <input data-music type="text" maxlength="200" placeholder="Titre et artiste" autocomplete="off">
           </div>
           <button class="remove-guest" data-remove type="button">Retirer cet invité</button>
         </fieldset>
@@ -138,12 +152,18 @@
         const fragment = guestTemplate.content.cloneNode(true);
         const card = fragment.querySelector("[data-guest]");
         const id = ++nextGuestId;
-        const nameInput = card.querySelector("[data-name]");
+        const firstNameInput = card.querySelector("[data-first-name]");
+        const lastNameInput = card.querySelector("[data-last-name]");
         const foodInput = card.querySelector("[data-food]");
-        nameInput.id = `guest-name-${id}`;
-        card.querySelector("[data-name-label]").htmlFor = nameInput.id;
+        const musicInput = card.querySelector("[data-music]");
+        firstNameInput.id = `guest-first-name-${id}`;
+        card.querySelector("[data-first-name-label]").htmlFor = firstNameInput.id;
+        lastNameInput.id = `guest-last-name-${id}`;
+        card.querySelector("[data-last-name-label]").htmlFor = lastNameInput.id;
         foodInput.id = `guest-food-${id}`;
         card.querySelector("[data-food-label]").htmlFor = foodInput.id;
+        musicInput.id = `guest-music-${id}`;
+        card.querySelector("[data-music-label]").htmlFor = musicInput.id;
         card.querySelectorAll("[data-attendance]").forEach((input) => {
           input.name = `attendance-${id}`;
         });
@@ -155,9 +175,14 @@
         if (!event.target.matches("[data-attendance]")) return;
         const card = event.target.closest("[data-guest]");
         const foodField = card.querySelector("[data-food-field]");
+        const musicField = card.querySelector("[data-music-field]");
         const showFoodField = event.target.value === "yes";
         foodField.hidden = !showFoodField;
-        if (!showFoodField) card.querySelector("[data-food]").value = "";
+        musicField.hidden = !showFoodField;
+        if (!showFoodField) {
+          card.querySelector("[data-food]").value = "";
+          card.querySelector("[data-music]").value = "";
+        }
       });
 
       guestList.addEventListener("click", (event) => {
@@ -176,9 +201,11 @@
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const guests = Array.from(guestList.querySelectorAll("[data-guest]"), (card) => ({
-          name: card.querySelector("[data-name]").value,
+          firstName: card.querySelector("[data-first-name]").value,
+          lastName: card.querySelector("[data-last-name]").value,
           attendance: card.querySelector("[data-attendance]:checked")?.value,
-          food: card.querySelector("[data-food]").value
+          food: card.querySelector("[data-food]").value,
+          music: card.querySelector("[data-music]").value
         }));
 
         submitButton.disabled = true;

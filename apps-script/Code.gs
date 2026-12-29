@@ -1,12 +1,12 @@
 const RESPONSE_SHEET_NAME = "Reponses RSVP";
-const RESPONSE_HEADERS = [
+const RESPONSE_BASE_HEADERS = [
   "Date",
   "Prenom",
   "Presence",
   "Alimentation",
-  "Note",
-  "Groupe"
+  "Note"
 ];
+const RESPONSE_HEADERS = RESPONSE_BASE_HEADERS.concat(["id", "Nom", "Musique"]);
 const MAX_GUESTS_PER_RESPONSE = 10;
 
 function doGet() {
@@ -31,24 +31,31 @@ function submitRsvp(payload) {
       throw new Error(`Les informations de l’invité ${index + 1} sont invalides.`);
     }
 
-    const name = String(guest.name || "").trim().slice(0, 200);
+    const firstName = String(guest.firstName || "").trim().slice(0, 100);
+    const lastName = String(guest.lastName || "").trim().slice(0, 100);
     const attendance = String(guest.attendance || "");
     const food = String(guest.food || "").trim().slice(0, 500);
-    if (!name) {
-      throw new Error(`Indiquez le nom de l’invité ${index + 1}.`);
+    const music = String(guest.music || "").trim().slice(0, 200);
+    if (!firstName) {
+      throw new Error(`Indiquez le prénom de l’invité ${index + 1}.`);
+    }
+    if (!lastName) {
+      throw new Error(`Indiquez le nom de famille de l’invité ${index + 1}.`);
     }
     if (!["yes", "no"].includes(attendance)) {
       throw new Error(`Indiquez la présence de l’invité ${index + 1}.`);
     }
 
     return {
-      name,
+      firstName,
+      lastName,
       attendance: attendance === "yes" ? "Oui" : "Non",
-      food: attendance === "yes" ? food : ""
+      food: attendance === "yes" ? food : "",
+      music: attendance === "yes" ? music : ""
     };
   });
   const note = String(payload.note || "").trim().slice(0, 1000);
-  const groupId = Utilities.getUuid();
+  const requestId = Utilities.getUuid();
   const submittedAt = new Date();
 
   const lock = LockService.getScriptLock();
@@ -65,29 +72,49 @@ function submitRsvp(payload) {
         .setValues([RESPONSE_HEADERS]);
     } else {
       const existingHeaders = responseSheet
-        .getRange(1, 1, 1, RESPONSE_HEADERS.length - 1)
+        .getRange(1, 1, 1, RESPONSE_BASE_HEADERS.length)
         .getValues()[0];
-      const expectedHeaders = RESPONSE_HEADERS.slice(0, -1);
-      if (!expectedHeaders.every((header, index) => existingHeaders[index] === header)) {
+      if (!RESPONSE_BASE_HEADERS.every((header, index) => existingHeaders[index] === header)) {
         throw new Error("Les colonnes de la feuille des réponses ne correspondent pas.");
       }
 
-      const groupHeader = responseSheet.getRange(1, RESPONSE_HEADERS.length).getValue();
-      if (groupHeader && groupHeader !== "Groupe") {
-        throw new Error("La colonne réservée au regroupement des invités est déjà utilisée.");
+      const idColumn = RESPONSE_BASE_HEADERS.length + 1;
+      const idHeader = responseSheet.getRange(1, idColumn).getValue();
+      if (idHeader && idHeader !== "Groupe" && idHeader !== "id") {
+        throw new Error("La colonne réservée à l’identifiant des demandes est déjà utilisée.");
       }
-      if (!groupHeader) {
-        responseSheet.getRange(1, RESPONSE_HEADERS.length).setValue("Groupe");
+      if (idHeader !== "id") {
+        responseSheet.getRange(1, idColumn).setValue("id");
+      }
+
+      const lastNameColumn = idColumn + 1;
+      const lastNameHeader = responseSheet.getRange(1, lastNameColumn).getValue();
+      if (lastNameHeader && lastNameHeader !== "Nom") {
+        throw new Error("La colonne réservée au nom de famille est déjà utilisée.");
+      }
+      if (!lastNameHeader) {
+        responseSheet.getRange(1, lastNameColumn).setValue("Nom");
+      }
+
+      const musicColumn = lastNameColumn + 1;
+      const musicHeader = responseSheet.getRange(1, musicColumn).getValue();
+      if (musicHeader && musicHeader !== "Musique") {
+        throw new Error("La colonne réservée aux musiques est déjà utilisée.");
+      }
+      if (!musicHeader) {
+        responseSheet.getRange(1, musicColumn).setValue("Musique");
       }
     }
 
     const rows = guests.map((guest) => [
       submittedAt,
-      guest.name,
+      guest.firstName,
       guest.attendance,
       guest.food,
       note,
-      groupId
+      requestId,
+      guest.lastName,
+      guest.music
     ]);
     responseSheet.getRange(
       responseSheet.getLastRow() + 1,
