@@ -10,6 +10,7 @@ Chaque objet représente une carte. Les propriétés disponibles sont :
 - `icon` : symbole utilisé en l’absence d’image
 - `alt` : description de l’illustration pour l’accessibilité
 - `action` : lien facultatif, ex. `{ label: "Voir le plan", url: "https://example.com" }`
+- `links` : liste facultative de liens affichés dans la même carte, chaque élément ayant `label`, `detail` et `url`
 
 Pour ajouter une carte, dupliquez un objet dans le tableau, changez son `id`, puis renseignez son contenu. Les cartes se réorganisent automatiquement : 1 colonne sur téléphone, 2 sur tablette et jusqu’à 4 sur grand écran.
 

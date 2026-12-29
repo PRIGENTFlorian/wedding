@@ -222,6 +222,10 @@
 #practical-info-cards .practical-card h3{margin:0 0 8px;font-size:clamp(1.8rem,6vw,2.25rem);line-height:1.15}
 #practical-info-cards .practical-card p{margin:0;max-width:35ch;font-size:.9rem;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
 #practical-info-cards .practical-card a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:18px;padding:9px 18px;border:1px solid var(--b);border-radius:6px;text-decoration:none;font-size:.75rem;letter-spacing:.06em}
+#practical-info-cards .practical-card .practical-card__links{width:100%;max-width:38ch;margin:18px 0 0;padding:0;list-style:none;text-align:left}
+#practical-info-cards .practical-card__links li+li{margin-top:12px;padding-top:12px;border-top:1px solid #B99B6240}
+#practical-info-cards .practical-card .practical-card__hotel-link{display:block;min-height:0;margin:0;padding:0;border:0;border-radius:0;font-size:.8rem;letter-spacing:normal;line-height:1.4;text-align:left;text-transform:none}
+#practical-info-cards .practical-card .practical-card__hotel-detail{display:block;margin-top:3px;color:var(--muted);font-size:.75rem;line-height:1.4}
 #practical-info-cards .practical-card a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(min-width:680px){#practical-info-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}#practical-info-cards .practical-card{padding:30px 24px}}
 @media(min-width:1050px){#practical-info-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}

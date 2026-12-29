@@ -76,7 +76,21 @@ const practicalInfos = [
   { id: "parking", title: "Parking", description: "Un parking sera disponible directement sur place.", image: "assets/infos/parking.png", alt: "Illustration du parking" },
   { id: "dress-code", title: "Dress code", description: "Nous vous invitons à porter une touche de bordeaux.", image: "assets/infos/dress-code.png", alt: "Illustration du dress code" },
   { id: "adultes", title: "Adultes uniquement", description: "Nous avons choisi de célébrer cette journée sans enfants.", image: "assets/infos/adultes.png", alt: "Illustration adultes uniquement" },
-  { id: "hebergement", title: "Hébergement", description: "Des options d'hébergement seront disponibles à proximité.", image: "assets/infos/hebergement.png", alt: "Illustration de l'hébergement" },
+  {
+    id: "hebergement",
+    title: "Hébergement",
+    description: "Hôtels à moins de 20 minutes en voiture (temps indicatifs depuis le centre de Condé-Sainte-Libiaire, variables selon le point de départ et la circulation). Vérifiez les disponibilités et les tarifs auprès des établissements.",
+    image: "assets/infos/hebergement.png",
+    alt: "Illustration de l'hébergement",
+    links: [
+      { label: "Aparthotel Adagio Serris - Val d’Europe", detail: "Environ 9 min en voiture", url: "https://all.accor.com/hotel/B2R7/index.fr.shtml" },
+      { label: "Hôtel l’Elysée Val d’Europe — Serris", detail: "Environ 11 min en voiture", url: "https://www.hotelelysee.com/" },
+      { label: "ibis Marne-la-Vallée Val d’Europe — Montévrain", detail: "Environ 12 min en voiture", url: "https://all.accor.com/hotel/5646/index.fr.shtml" },
+      { label: "Hôtel Dali Val d’Europe — Chanteloup-en-Brie", detail: "Environ 12 min en voiture", url: "https://www.hilton.com/en/hotels/cdghdup-hotel-dali-val-d-europe/" },
+      { label: "Première Classe Meaux — Nanteuil-lès-Meaux", detail: "Environ 13 min en voiture", url: "https://www.premiereclasse.com/fr/hotels/premiere-classe-meaux-nanteuil-les-meaux" },
+      { label: "ibis Styles Meaux Centre", detail: "Environ 13 min en voiture", url: "https://all.accor.com/hotel/9657/index.fr.shtml" }
+    ]
+  },
   { id: "contact", title: "Contact", description: "Pour plus d'informations, n'hésitez pas à nous contacter.", image: "assets/infos/contact.png", alt: "Illustration du contact" }
 ];
 
@@ -111,6 +125,25 @@ function renderPracticalInfos(items = practicalInfos) {
     const description = document.createElement("p");
     description.textContent = item.description;
     card.append(media, heading, description);
+    if (item.links?.length) {
+      const list = document.createElement("ul");
+      list.className = "practical-card__links";
+      for (const itemLink of item.links) {
+        const listItem = document.createElement("li");
+        const link = document.createElement("a");
+        link.className = "practical-card__hotel-link";
+        link.href = itemLink.url;
+        link.textContent = itemLink.label;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const detail = document.createElement("span");
+        detail.className = "practical-card__hotel-detail";
+        detail.textContent = itemLink.detail;
+        listItem.append(link, detail);
+        list.append(listItem);
+      }
+      card.append(list);
+    }
     if (item.action?.url && /^(https?:\/\/|mailto:|tel:)/i.test(item.action.url)) {
       const link = document.createElement("a");
       link.href = item.action.url;
