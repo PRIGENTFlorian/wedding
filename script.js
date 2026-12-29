@@ -75,7 +75,7 @@ const practicalInfos = [
   { id: "lieu", title: "Le lieu", description: "Château Arribas — Condé-Sainte-Libiaire", image: "assets/infos/lieu.png", alt: "Illustration du lieu de réception", action: { label: "Voir l’itinéraire", url: "https://www.google.com/maps/search/?api=1&query=Ch%C3%A2teau+Arribas+Cond%C3%A9-Sainte-Libiaire" } },
   { id: "parking", title: "Parking", description: "Un parking sera disponible directement sur place.", image: "assets/infos/parking.png", alt: "Illustration du parking" },
   { id: "dress-code", title: "Dress code", description: "Nous vous invitons à vous mettre sur votre 31. Les jeans seronts formelement interdits.", image: "assets/infos/dress-code.png", alt: "Illustration du dress code" },
-  { id: "adultes", title: "Les enfants", description: "Parce que nous souhaitons que vous puissiez pleinement profiter de chaque instant de cette belle journée, nous vous proposons de vous accorder une petite parenthèse à deux, le temps de notre mariage. Nous n’avons pas prévu de service de garde ni danimations spécifiques pour les enfants. Toutefois, nous comprenons que chacun ait ses contraintes et serons également heureux d’accueillir vos petits si vous ne pouvez pas les faire garder.", image: "assets/infos/adultes.png", alt: "Illustration adultes uniquement" },
+  { id: "adultes", title: "Les enfants", description: "Pour profiter pleinement de cette belle journée, nous vous invitons à vous accorder une petite parenthèse à deux, le temps de notre mariage. Toutefois, si vous ne pouvez pas les faire garder, vos petits seront bien évidemment les bienvenus parmi nous.", image: "assets/infos/adultes.png", alt: "Illustration adultes uniquement" },
   {
     id: "hebergement",
     title: "Hébergement",
