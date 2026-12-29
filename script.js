@@ -4,22 +4,20 @@ const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.
 const menu=document.querySelector(".menu"),links=document.querySelector(".links");menu.onclick=()=>links.classList.toggle("open");links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
 const box=document.getElementById("lightbox"),pic=box.querySelector("img");document.querySelectorAll(".gallery-item").forEach(b=>b.onclick=()=>{pic.src=b.dataset.image;box.showModal()});box.querySelector("button").onclick=()=>box.close();box.onclick=e=>e.target===box&&box.close();
 
-const rsvpAppUrl = "https://script.google.com/macros/s/AKfycbzOhlCitYPfCy7WZTAGe9_k7vfZLW3WPyzmPMgPFRaNRUF0DMG5-yA0jKFc6mcXVfbQqA/exec";
+const rsvpButton = document.getElementById("rsvp-form-toggle");
+const rsvpForm = document.getElementById("google-rsvp-form");
+rsvpButton.addEventListener("click", () => {
+  const isExpanded = rsvpButton.getAttribute("aria-expanded") === "true";
+  rsvpForm.hidden = isExpanded;
+  rsvpButton.setAttribute("aria-expanded", String(!isExpanded));
+  rsvpButton.textContent = isExpanded
+    ? "Répondre au faire-part"
+    : "Masquer le formulaire";
 
-function openRsvpForm() {
-  const frame = document.getElementById("custom-rsvp-frame");
-  const setupMessage = document.getElementById("rsvp-setup-message");
-  if (!rsvpAppUrl.startsWith("https://script.google.com/macros/s/")) {
-    setupMessage.hidden = false;
-    frame.hidden = true;
-    return;
+  if (!isExpanded && !rsvpForm.hasAttribute("src")) {
+    rsvpForm.src = rsvpForm.dataset.src;
   }
-
-  setupMessage.hidden = true;
-  frame.hidden = false;
-  frame.src = rsvpAppUrl;
-}
-openRsvpForm();
+});
 /* Programme modulaire
  * Pour ajouter, retirer ou réordonner une étape, modifiez uniquement ce tableau.
  * time, title, description et image sont indépendants du HTML.
