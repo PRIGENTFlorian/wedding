@@ -32,7 +32,7 @@ window.addEventListener("message", (event) => {
  * time, title, description et image sont indépendants du HTML.
  */
 const programEvents = [
-  { id: "mairie", time: "11h00", title: "Mairie", description: "Cérémonie civile à la mairie.", image: "assets/programme/ceremonie-religieuse.png", alt: "Illustration d'une cérémonie de mariage" },
+  { id: "mairie", time: "11h00", title: "Mairie", description: "Cérémonie civile à la mairie.", image: "assets/programme/mairie.png", alt: "Illustration d'une cérémonie de mariage" },
   { id: "ceremonie-religieuse", time: "15h30", title: "Cérémonie religieuse", description: "Nous célébrerons notre union entourés de nos proches.", image: "assets/programme/ceremonie-religieuse.png", alt: "Illustration de la cérémonie religieuse" },
   { id: "photos", time: "16h30", title: "Photos", description: "Un moment pour immortaliser cette journée avec vous.", image: "assets/programme/photos.png", alt: "Illustration d'un appareil photo" },
   { id: "vin-honneur", time: "17h00", title: "Vin d'honneur", description: "Un moment convivial pour trinquer ensemble.", image: "assets/programme/vin-honneur.png", alt: "Illustration de coupes de champagne" },
@@ -79,7 +79,7 @@ const practicalInfos = [
   {
     id: "hebergement",
     title: "Hébergement",
-    description: "Hôtels à moins de 20 minutes en voiture (temps indicatifs depuis le centre de Condé-Sainte-Libiaire, variables selon le point de départ et la circulation). Vérifiez les disponibilités et les tarifs auprès des établissements.",
+    description: "Quelques hôtels à proximité du lieu de réception.",
     image: "assets/infos/hebergement.png",
     alt: "Illustration de l'hébergement",
     links: [
@@ -87,7 +87,6 @@ const practicalInfos = [
       { label: "Hôtel l’Elysée Val d’Europe — Serris", detail: "Environ 11 min en voiture", url: "https://www.hotelelysee.com/" },
       { label: "ibis Marne-la-Vallée Val d’Europe — Montévrain", detail: "Environ 12 min en voiture", url: "https://all.accor.com/hotel/5646/index.fr.shtml" },
       { label: "Hôtel Dali Val d’Europe — Chanteloup-en-Brie", detail: "Environ 12 min en voiture", url: "https://www.hilton.com/en/hotels/cdghdup-hotel-dali-val-d-europe/" },
-      { label: "Première Classe Meaux — Nanteuil-lès-Meaux", detail: "Environ 13 min en voiture", url: "https://www.premiereclasse.com/fr/hotels/premiere-classe-meaux-nanteuil-les-meaux" },
       { label: "ibis Styles Meaux Centre", detail: "Environ 13 min en voiture", url: "https://all.accor.com/hotel/9657/index.fr.shtml" }
     ]
   },
