@@ -19,7 +19,7 @@ Informations intégrées :
 
 Le formulaire accepte jusqu’à 10 invités par réponse. Pour chaque invité, il recueille le prénom, le nom, la présence et, si la personne vient, ses restrictions alimentaires et une musique souhaitée (facultative). Un message facultatif peut être ajouté pour le groupe.
 
-Les réponses sont enregistrées dans l’onglet `Reponses RSVP`, une ligne par invité. Les personnes d’une même demande partagent le même `id`. Sur les feuilles existantes, l’en-tête `Groupe` est renommé `id` sans modifier ses valeurs ; les colonnes `Nom` et `Musique` sont ajoutées à droite pour conserver les réponses précédentes.
+Avant l’ajout, le prénom et le nom sont vérifiés contre les réponses déjà enregistrées ; le serveur refait aussi cette vérification à l’envoi. Le contrôle consulte uniquement l’onglet `Reponses RSVP` : les réponses restées dans un ancien Google Form doivent y être importées pour être détectées. Les réponses sont enregistrées dans cet onglet, une ligne par invité, avec les colonnes dans l’ordre `Prenom`, `Nom`, `Presence`, `Alimentation`, `Musique`, `Note`, `id`, `Date`. Les personnes d’une même demande partagent le même `id`. Lors de la prochaine réponse, les feuilles existantes sont réorganisées d’après leurs en-têtes et l’ancienne colonne `Groupe` est renommée `id`, sans perdre les données.
 
 ## Mise en ligne
 

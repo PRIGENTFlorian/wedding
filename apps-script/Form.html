@@ -28,7 +28,14 @@
         border: 1px solid var(--line);
         border-radius: 8px;
       }
+      .guest-lookup {
+        margin-bottom: 18px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
       .name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .guest-identity { margin: 4px 0 12px; color: var(--burgundy); font-weight: 700; }
       legend { padding: 0 8px; color: var(--burgundy); font-weight: 700; }
       .field { display: grid; gap: 6px; margin: 10px 0; }
       .field label { font-weight: 600; }
@@ -79,60 +86,68 @@
     </style>
   </head>
   <body>
-    <form id="rsvp-form">
-      <div class="guest-list" id="guest-list"></div>
-      <div class="guest-actions">
-        <button class="secondary" id="add-guest" type="button">+ Ajouter un invité</button>
-      </div>
-      <p class="hint">Jusqu’à 10 invités par réponse. Les restrictions alimentaires sont demandées pour les personnes présentes.</p>
-      <div class="field">
-        <label for="group-note">Un message pour nous ? (facultatif)</label>
-        <textarea id="group-note" maxlength="1000"></textarea>
-      </div>
-      <button id="submit-button" type="submit">Envoyer ma réponse</button>
-      <template id="guest-template">
-        <fieldset class="guest-card" data-guest>
-          <legend>Invité <span data-guest-number></span></legend>
-          <div class="name-fields">
-            <div class="field">
-              <label data-first-name-label>Prénom</label>
-              <input data-first-name type="text" maxlength="100" autocomplete="off" required>
-            </div>
-            <div class="field">
-              <label data-last-name-label>Nom</label>
-              <input data-last-name type="text" maxlength="100" autocomplete="off" required>
-            </div>
+    <div id="form-content">
+      <section class="guest-lookup" aria-label="Vérifier un invité">
+        <div class="name-fields">
+          <div class="field">
+            <label for="lookup-first-name">Prénom de l’invité</label>
+            <input id="lookup-first-name" type="text" maxlength="100" autocomplete="off">
           </div>
-          <fieldset class="attendance">
-            <legend>Serez-vous présent(e) ?</legend>
-            <label class="choice">
-              <input data-attendance type="radio" value="yes" required>
-              <span>Oui, je serai là</span>
-            </label>
-            <label class="choice">
-              <input data-attendance type="radio" value="no" required>
-              <span>Non, je ne serai pas là</span>
-            </label>
+          <div class="field">
+            <label for="lookup-last-name">Nom de l’invité</label>
+            <input id="lookup-last-name" type="text" maxlength="100" autocomplete="off">
+          </div>
+        </div>
+        <button id="add-guest" type="button">Vérifier et ajouter cet invité</button>
+        <p class="status" id="lookup-status" role="status" aria-live="polite"></p>
+      </section>
+      <p class="hint">Jusqu’à 10 invités par réponse. Ajoutez chaque personne séparément avant de répondre pour elle.</p>
+      <form id="rsvp-form">
+        <div class="guest-list" id="guest-list"></div>
+        <div class="field">
+          <label for="group-note">Un message pour nous ? (facultatif)</label>
+          <textarea id="group-note" maxlength="1000"></textarea>
+        </div>
+        <button id="submit-button" type="submit" disabled>Envoyer ma réponse</button>
+        <template id="guest-template">
+          <fieldset class="guest-card" data-guest>
+            <legend>Invité <span data-guest-number></span></legend>
+            <p class="guest-identity" data-guest-identity></p>
+            <fieldset class="attendance">
+              <legend>Serez-vous présent(e) ?</legend>
+              <label class="choice">
+                <input data-attendance type="radio" value="yes" required>
+                <span>Oui, je serai là</span>
+              </label>
+              <label class="choice">
+                <input data-attendance type="radio" value="no" required>
+                <span>Non, je ne serai pas là</span>
+              </label>
+            </fieldset>
+            <div class="field" data-food-field hidden>
+              <label data-food-label>Allergie ou régime alimentaire (facultatif)</label>
+              <input data-food type="text" maxlength="500" autocomplete="off">
+            </div>
+            <div class="field" data-music-field hidden>
+              <label data-music-label>Quelle musique aimeriez-vous entendre le jour du mariage ? (facultatif)</label>
+              <input data-music type="text" maxlength="200" placeholder="Titre et artiste" autocomplete="off">
+            </div>
+            <button class="remove-guest" data-remove type="button">Retirer cet invité</button>
           </fieldset>
-          <div class="field" data-food-field hidden>
-            <label data-food-label>Allergie ou régime alimentaire (facultatif)</label>
-            <input data-food type="text" maxlength="500" autocomplete="off">
-          </div>
-          <div class="field" data-music-field hidden>
-            <label data-music-label>Quelle musique aimeriez-vous entendre le jour du mariage ? (facultatif)</label>
-            <input data-music type="text" maxlength="200" placeholder="Titre et artiste" autocomplete="off">
-          </div>
-          <button class="remove-guest" data-remove type="button">Retirer cet invité</button>
-        </fieldset>
-      </template>
-    </form>
+        </template>
+      </form>
+    </div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <script>
       const MAX_GUESTS = 10;
+      const formContent = document.getElementById("form-content");
       const form = document.getElementById("rsvp-form");
       const guestList = document.getElementById("guest-list");
       const guestTemplate = document.getElementById("guest-template");
       const addGuestButton = document.getElementById("add-guest");
+      const lookupFirstName = document.getElementById("lookup-first-name");
+      const lookupLastName = document.getElementById("lookup-last-name");
+      const lookupStatus = document.getElementById("lookup-status");
       const submitButton = document.getElementById("submit-button");
       const status = document.getElementById("status");
       let nextGuestId = 0;
@@ -141,25 +156,30 @@
         const guestCards = guestList.querySelectorAll("[data-guest]");
         guestCards.forEach((card, index) => {
           card.querySelector("[data-guest-number]").textContent = String(index + 1);
-          card.querySelector("[data-remove]").hidden = guestCards.length === 1;
         });
-        addGuestButton.disabled = guestCards.length >= MAX_GUESTS;
+        const reachedGuestLimit = guestCards.length >= MAX_GUESTS;
+        addGuestButton.disabled = reachedGuestLimit;
+        lookupFirstName.disabled = reachedGuestLimit;
+        lookupLastName.disabled = reachedGuestLimit;
+        submitButton.disabled = guestCards.length === 0;
       }
 
-      function addGuest() {
+      function normalizeName(value) {
+        return value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function addGuest(firstName, lastName) {
         if (guestList.querySelectorAll("[data-guest]").length >= MAX_GUESTS) return;
 
         const fragment = guestTemplate.content.cloneNode(true);
         const card = fragment.querySelector("[data-guest]");
         const id = ++nextGuestId;
-        const firstNameInput = card.querySelector("[data-first-name]");
-        const lastNameInput = card.querySelector("[data-last-name]");
         const foodInput = card.querySelector("[data-food]");
         const musicInput = card.querySelector("[data-music]");
-        firstNameInput.id = `guest-first-name-${id}`;
-        card.querySelector("[data-first-name-label]").htmlFor = firstNameInput.id;
-        lastNameInput.id = `guest-last-name-${id}`;
-        card.querySelector("[data-last-name-label]").htmlFor = lastNameInput.id;
+        card.dataset.firstName = firstName;
+        card.dataset.lastName = lastName;
+        card.querySelector("[data-guest-identity]").textContent = `${firstName} ${lastName}`;
         foodInput.id = `guest-food-${id}`;
         card.querySelector("[data-food-label]").htmlFor = foodInput.id;
         musicInput.id = `guest-music-${id}`;
@@ -170,6 +190,60 @@
         guestList.append(fragment);
         updateGuestControls();
       }
+
+      addGuestButton.addEventListener("click", () => {
+        const firstName = lookupFirstName.value.trim();
+        const lastName = lookupLastName.value.trim();
+        if (!firstName || !lastName) {
+          lookupStatus.textContent = "Indiquez le prénom et le nom de l’invité.";
+          lookupStatus.classList.add("error");
+          return;
+        }
+
+        const firstNameKey = normalizeName(firstName);
+        const lastNameKey = normalizeName(lastName);
+        const alreadyAdded = Array.from(guestList.querySelectorAll("[data-guest]")).some((card) =>
+          normalizeName(card.dataset.firstName) === firstNameKey &&
+          normalizeName(card.dataset.lastName) === lastNameKey);
+        if (alreadyAdded) {
+          lookupStatus.textContent = "Cet invité est déjà ajouté à cette réponse.";
+          lookupStatus.classList.add("error");
+          return;
+        }
+
+        addGuestButton.disabled = true;
+        lookupFirstName.disabled = true;
+        lookupLastName.disabled = true;
+        lookupStatus.classList.remove("error");
+        lookupStatus.textContent = "Vérification de l’invité…";
+
+        google.script.run
+          .withSuccessHandler((result) => {
+            let added = false;
+            if (result.exists) {
+              lookupStatus.textContent = "Une réponse a déjà été enregistrée pour cet invité. Contactez-nous si vous devez la modifier.";
+              lookupStatus.classList.add("error");
+            } else {
+              addGuest(firstName, lastName);
+              lookupFirstName.value = "";
+              lookupLastName.value = "";
+              lookupStatus.textContent = "Invité vérifié et ajouté.";
+              added = true;
+            }
+            lookupFirstName.disabled = false;
+            lookupLastName.disabled = false;
+            updateGuestControls();
+            if (added && !lookupFirstName.disabled) lookupFirstName.focus();
+          })
+          .withFailureHandler((error) => {
+            lookupFirstName.disabled = false;
+            lookupLastName.disabled = false;
+            updateGuestControls();
+            lookupStatus.textContent = error.message || "Impossible de vérifier cet invité. Réessayez.";
+            lookupStatus.classList.add("error");
+          })
+          .checkGuestAlreadySubmitted({ firstName, lastName });
+      });
 
       guestList.addEventListener("change", (event) => {
         if (!event.target.matches("[data-attendance]")) return;
@@ -192,17 +266,11 @@
         updateGuestControls();
       });
 
-      addGuestButton.addEventListener("click", () => {
-        addGuest();
-        status.textContent = "";
-        status.classList.remove("error");
-      });
-
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const guests = Array.from(guestList.querySelectorAll("[data-guest]"), (card) => ({
-          firstName: card.querySelector("[data-first-name]").value,
-          lastName: card.querySelector("[data-last-name]").value,
+          firstName: card.dataset.firstName,
+          lastName: card.dataset.lastName,
           attendance: card.querySelector("[data-attendance]:checked")?.value,
           food: card.querySelector("[data-food]").value,
           music: card.querySelector("[data-music]").value
@@ -210,6 +278,8 @@
 
         submitButton.disabled = true;
         addGuestButton.disabled = true;
+        lookupFirstName.disabled = true;
+        lookupLastName.disabled = true;
         guestList.querySelectorAll("[data-remove]").forEach((button) => {
           button.disabled = true;
         });
@@ -218,13 +288,12 @@
 
         google.script.run
           .withSuccessHandler((result) => {
-            form.hidden = true;
+            formContent.hidden = true;
             status.textContent = result.guestCount === 1
               ? "Merci, votre réponse a bien été enregistrée."
               : `Merci, les réponses de vos ${result.guestCount} invités ont bien été enregistrées.`;
           })
           .withFailureHandler((error) => {
-            submitButton.disabled = false;
             updateGuestControls();
             guestList.querySelectorAll("[data-remove]").forEach((button) => {
               button.disabled = false;
@@ -238,7 +307,7 @@
           });
       });
 
-      addGuest();
+      updateGuestControls();
 
       const reportHeight = () => {
         window.parent.postMessage({
@@ -246,7 +315,7 @@
           height: document.documentElement.scrollHeight
         }, "*");
       };
-      new ResizeObserver(reportHeight).observe(form);
+      new ResizeObserver(reportHeight).observe(formContent);
       window.addEventListener("load", reportHeight);
       reportHeight();
     </script>
