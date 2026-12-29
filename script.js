@@ -32,14 +32,14 @@ window.addEventListener("message", (event) => {
  * time, title, description et image sont indépendants du HTML.
  */
 const programEvents = [
-  { id: "ceremonie-religieuse", time: "Horaire à définir", title: "Cérémonie religieuse", description: "Nous célébrerons notre union entourés de nos proches.", image: "assets/programme/ceremonie-religieuse.png", alt: "Illustration de la cérémonie religieuse" },
-  { id: "photos", time: "Horaire à définir", title: "Photos", description: "Un moment pour immortaliser cette journée avec vous.", image: "assets/programme/photos.png", alt: "Illustration d'un appareil photo" },
-  { id: "vin-honneur", time: "Horaire à définir", title: "Vin d'honneur", description: "Un moment convivial pour trinquer ensemble.", image: "assets/programme/vin-honneur.png", alt: "Illustration de coupes de champagne" },
-  { id: "diner", time: "Horaire à définir", title: "Dîner", description: "Nous passerons à table pour poursuivre les festivités.", image: "assets/programme/diner.png", alt: "Illustration du dîner" },
-  { id: "entree-maries", time: "Horaire à définir", title: "Entrée des mariés", description: "Le début de la soirée tous ensemble.", image: "assets/programme/entree-maries.png", alt: "Illustration de Lucie et Florian" },
-  { id: "decoupe-gateau", time: "Horaire à définir", title: "Découpe du gâteau", description: "Place à une petite touche de douceur.", image: "assets/programme/decoupe-gateau.png", alt: "Illustration du gâteau de mariage" },
-  { id: "ouverture-bal", time: "Horaire à définir", title: "Ouverture de bal", description: "Nous ouvrirons la piste avant de danser tous ensemble.", image: "assets/programme/ouverture-bal.png", alt: "Illustration de Lucie et Florian dansant" },
-  { id: "fin-soiree", time: "Horaire à définir", title: "Fin de soirée", description: "Jusqu'au bout de la nuit.", image: "assets/programme/fin-soiree.png", alt: "Illustration de fin de soirée" }
+  { id: "mairie", time: "11h00", title: "Mairie", description: "Cérémonie civile à la mairie.", image: "assets/programme/ceremonie-religieuse.png", alt: "Illustration d'une cérémonie de mariage" },
+  { id: "ceremonie-religieuse", time: "15h30", title: "Cérémonie religieuse", description: "Nous célébrerons notre union entourés de nos proches.", image: "assets/programme/ceremonie-religieuse.png", alt: "Illustration de la cérémonie religieuse" },
+  { id: "photos", time: "16h30", title: "Photos", description: "Un moment pour immortaliser cette journée avec vous.", image: "assets/programme/photos.png", alt: "Illustration d'un appareil photo" },
+  { id: "vin-honneur", time: "17h00", title: "Vin d'honneur", description: "Un moment convivial pour trinquer ensemble.", image: "assets/programme/vin-honneur.png", alt: "Illustration de coupes de champagne" },
+  { id: "diner", time: "20h00", title: "Dîner", description: "Nous passerons à table pour poursuivre les festivités.", image: "assets/programme/diner.png", alt: "Illustration du dîner" },
+  { id: "decoupe-gateau", time: "22h30", title: "Découpe du gâteau", description: "Place à une petite touche de douceur.", image: "assets/programme/decoupe-gateau.png", alt: "Illustration du gâteau de mariage" },
+  { id: "ouverture-bal", time: "23h00", title: "Ouverture de bal", description: "Nous ouvrirons la piste avant de danser tous ensemble.", image: "assets/programme/ouverture-bal.png", alt: "Illustration de Lucie et Florian dansant" },
+  { id: "fin-soiree", time: "4h00", title: "Fin de soirée", description: "Jusqu'au bout de la nuit.", image: "assets/programme/fin-soiree.png", alt: "Illustration de fin de soirée" }
 ];
 
 function renderProgram(events = programEvents) {
