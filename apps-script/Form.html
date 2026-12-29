@@ -8,7 +8,6 @@
       :root {
         color-scheme: light;
         --burgundy: #8e1029;
-        --paper: #fffcf5;
         --ink: #3d292d;
         --muted: #7d6a6f;
         --line: rgba(142, 16, 41, .18);
@@ -16,81 +15,213 @@
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        padding: 18px;
+        padding: 0;
         color: var(--ink);
         background: transparent;
         font: 15px/1.6 Arial, sans-serif;
       }
-      .card {
-        width: min(100%, 720px);
-        margin: 0 auto;
-        padding: clamp(22px, 5vw, 42px);
+      .guest-list { display: grid; gap: 14px; }
+      .guest-card {
+        min-width: 0;
+        margin: 0;
+        padding: 18px;
         border: 1px solid var(--line);
-        border-radius: 12px;
-        background: var(--paper);
+        border-radius: 8px;
       }
-      h1 {
-        margin: 0 0 12px;
-        color: var(--burgundy);
-        font: 500 clamp(2rem, 6vw, 3rem)/1.05 Georgia, serif;
-        text-align: center;
-      }
-      .intro { margin: 0; color: var(--muted); text-align: center; }
-      button {
-        display: block;
+      legend { padding: 0 8px; color: var(--burgundy); font-weight: 700; }
+      .field { display: grid; gap: 6px; margin: 10px 0; }
+      .field label { font-weight: 600; }
+      input[type="text"], textarea {
         width: 100%;
-        min-height: 48px;
-        margin-top: 24px;
-        padding: 10px 18px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
+      }
+      textarea { min-height: 80px; resize: vertical; }
+      .attendance { margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+      .choice { display: inline-flex; align-items: center; gap: 8px; margin: 6px 18px 6px 0; }
+      input[type="radio"] { accent-color: var(--burgundy); }
+      .guest-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+      .hint, .status { color: var(--muted); font-size: .9rem; }
+      .hint { margin: 8px 0 20px; }
+      .status { min-height: 1.5em; margin: 14px 0 0; text-align: center; }
+      .status.error { color: var(--burgundy); }
+      button {
+        min-height: 44px;
+        padding: 9px 16px;
         border: 0;
         border-radius: 6px;
         color: #fff;
-        background: linear-gradient(135deg, #5c0a1a, #8e1029);
+        background: linear-gradient(135deg, #5c0a1a, var(--burgundy));
         font: inherit;
         font-weight: 700;
         cursor: pointer;
       }
-      iframe {
-        display: block;
-        width: 100%;
-        min-height: 1200px;
-        margin-top: 24px;
-        border: 0;
+      button.secondary, button.remove-guest {
+        color: var(--burgundy);
+        border: 1px solid var(--line);
+        background: transparent;
+      }
+      button.remove-guest { min-height: 36px; padding: 6px 10px; font-size: .9rem; }
+      button:disabled { cursor: not-allowed; opacity: .6; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid rgba(142, 16, 41, .35);
+        outline-offset: 2px;
       }
       [hidden] { display: none !important; }
     </style>
   </head>
   <body>
-    <main class="card">
-      <h1>Votre réponse</h1>
-      <p class="intro">Merci de nous confirmer votre présence.</p>
-      <button id="toggle-form" type="button" aria-controls="google-form" aria-expanded="false">
-        Répondre au faire-part
-      </button>
-      <iframe
-        id="google-form"
-        title="Formulaire de réponse au faire-part"
-        data-src="https://docs.google.com/forms/d/e/1FAIpQLSekqj5oMctMg9l-lOC9mED1vznXfRWA3GqEtqTGSEzxQfivBA/viewform?embedded=true"
-        loading="lazy"
-        hidden>
-      </iframe>
-    </main>
+    <form id="rsvp-form">
+      <div class="guest-list" id="guest-list"></div>
+      <div class="guest-actions">
+        <button class="secondary" id="add-guest" type="button">+ Ajouter un invité</button>
+      </div>
+      <p class="hint">Jusqu’à 10 invités par réponse. Les restrictions alimentaires sont demandées pour les personnes présentes.</p>
+      <div class="field">
+        <label for="group-note">Un message pour nous ? (facultatif)</label>
+        <textarea id="group-note" maxlength="1000"></textarea>
+      </div>
+      <button id="submit-button" type="submit">Envoyer ma réponse</button>
+      <template id="guest-template">
+        <fieldset class="guest-card" data-guest>
+          <legend>Invité <span data-guest-number></span></legend>
+          <div class="field">
+            <label data-name-label>Nom et prénom</label>
+            <input data-name type="text" maxlength="200" autocomplete="off" required>
+          </div>
+          <fieldset class="attendance">
+            <legend>Serez-vous présent(e) ?</legend>
+            <label class="choice">
+              <input data-attendance type="radio" value="yes" required>
+              <span>Oui, je serai là</span>
+            </label>
+            <label class="choice">
+              <input data-attendance type="radio" value="no" required>
+              <span>Non, je ne serai pas là</span>
+            </label>
+          </fieldset>
+          <div class="field" data-food-field hidden>
+            <label data-food-label>Allergie ou régime alimentaire (facultatif)</label>
+            <input data-food type="text" maxlength="500" autocomplete="off">
+          </div>
+          <button class="remove-guest" data-remove type="button">Retirer cet invité</button>
+        </fieldset>
+      </template>
+    </form>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
     <script>
-      const toggleButton = document.getElementById("toggle-form");
-      const googleForm = document.getElementById("google-form");
+      const MAX_GUESTS = 10;
+      const form = document.getElementById("rsvp-form");
+      const guestList = document.getElementById("guest-list");
+      const guestTemplate = document.getElementById("guest-template");
+      const addGuestButton = document.getElementById("add-guest");
+      const submitButton = document.getElementById("submit-button");
+      const status = document.getElementById("status");
+      let nextGuestId = 0;
 
-      toggleButton.addEventListener("click", () => {
-        const isExpanded = toggleButton.getAttribute("aria-expanded") === "true";
-        googleForm.hidden = isExpanded;
-        toggleButton.setAttribute("aria-expanded", String(!isExpanded));
-        toggleButton.textContent = isExpanded
-          ? "Répondre au faire-part"
-          : "Masquer le formulaire";
+      function updateGuestControls() {
+        const guestCards = guestList.querySelectorAll("[data-guest]");
+        guestCards.forEach((card, index) => {
+          card.querySelector("[data-guest-number]").textContent = String(index + 1);
+          card.querySelector("[data-remove]").hidden = guestCards.length === 1;
+        });
+        addGuestButton.disabled = guestCards.length >= MAX_GUESTS;
+      }
 
-        if (!isExpanded && !googleForm.src) {
-          googleForm.src = googleForm.dataset.src;
-        }
+      function addGuest() {
+        if (guestList.querySelectorAll("[data-guest]").length >= MAX_GUESTS) return;
+
+        const fragment = guestTemplate.content.cloneNode(true);
+        const card = fragment.querySelector("[data-guest]");
+        const id = ++nextGuestId;
+        const nameInput = card.querySelector("[data-name]");
+        const foodInput = card.querySelector("[data-food]");
+        nameInput.id = `guest-name-${id}`;
+        card.querySelector("[data-name-label]").htmlFor = nameInput.id;
+        foodInput.id = `guest-food-${id}`;
+        card.querySelector("[data-food-label]").htmlFor = foodInput.id;
+        card.querySelectorAll("[data-attendance]").forEach((input) => {
+          input.name = `attendance-${id}`;
+        });
+        guestList.append(fragment);
+        updateGuestControls();
+      }
+
+      guestList.addEventListener("change", (event) => {
+        if (!event.target.matches("[data-attendance]")) return;
+        const card = event.target.closest("[data-guest]");
+        const foodField = card.querySelector("[data-food-field]");
+        const showFoodField = event.target.value === "yes";
+        foodField.hidden = !showFoodField;
+        if (!showFoodField) card.querySelector("[data-food]").value = "";
       });
+
+      guestList.addEventListener("click", (event) => {
+        const removeButton = event.target.closest("[data-remove]");
+        if (!removeButton) return;
+        removeButton.closest("[data-guest]").remove();
+        updateGuestControls();
+      });
+
+      addGuestButton.addEventListener("click", () => {
+        addGuest();
+        status.textContent = "";
+        status.classList.remove("error");
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const guests = Array.from(guestList.querySelectorAll("[data-guest]"), (card) => ({
+          name: card.querySelector("[data-name]").value,
+          attendance: card.querySelector("[data-attendance]:checked")?.value,
+          food: card.querySelector("[data-food]").value
+        }));
+
+        submitButton.disabled = true;
+        addGuestButton.disabled = true;
+        guestList.querySelectorAll("[data-remove]").forEach((button) => {
+          button.disabled = true;
+        });
+        status.classList.remove("error");
+        status.textContent = "Enregistrement de vos réponses…";
+
+        google.script.run
+          .withSuccessHandler((result) => {
+            form.hidden = true;
+            status.textContent = result.guestCount === 1
+              ? "Merci, votre réponse a bien été enregistrée."
+              : `Merci, les réponses de vos ${result.guestCount} invités ont bien été enregistrées.`;
+          })
+          .withFailureHandler((error) => {
+            submitButton.disabled = false;
+            updateGuestControls();
+            guestList.querySelectorAll("[data-remove]").forEach((button) => {
+              button.disabled = false;
+            });
+            status.textContent = error.message || "Impossible d’enregistrer les réponses. Réessayez.";
+            status.classList.add("error");
+          })
+          .submitRsvp({
+            guests,
+            note: document.getElementById("group-note").value
+          });
+      });
+
+      addGuest();
+
+      const reportHeight = () => {
+        window.parent.postMessage({
+          type: "rsvp-form-height",
+          height: document.documentElement.scrollHeight
+        }, "*");
+      };
+      new ResizeObserver(reportHeight).observe(form);
+      window.addEventListener("load", reportHeight);
+      reportHeight();
     </script>
   </body>
 </html>

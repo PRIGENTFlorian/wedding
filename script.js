@@ -5,18 +5,27 @@ const menu=document.querySelector(".menu"),links=document.querySelector(".links"
 const box=document.getElementById("lightbox"),pic=box.querySelector("img");document.querySelectorAll(".gallery-item").forEach(b=>b.onclick=()=>{pic.src=b.dataset.image;box.showModal()});box.querySelector("button").onclick=()=>box.close();box.onclick=e=>e.target===box&&box.close();
 
 const rsvpButton = document.getElementById("rsvp-form-toggle");
-const rsvpForm = document.getElementById("google-rsvp-form");
+const rsvpFrame = document.getElementById("rsvp-app-frame");
 rsvpButton.addEventListener("click", () => {
   const isExpanded = rsvpButton.getAttribute("aria-expanded") === "true";
-  rsvpForm.hidden = isExpanded;
+  rsvpFrame.hidden = isExpanded;
   rsvpButton.setAttribute("aria-expanded", String(!isExpanded));
   rsvpButton.textContent = isExpanded
     ? "Répondre au faire-part"
     : "Masquer le formulaire";
 
-  if (!isExpanded && !rsvpForm.hasAttribute("src")) {
-    rsvpForm.src = rsvpForm.dataset.src;
+  if (!isExpanded && !rsvpFrame.hasAttribute("src")) {
+    rsvpFrame.src = rsvpFrame.dataset.src;
   }
+});
+
+window.addEventListener("message", (event) => {
+  if (event.source !== rsvpFrame.contentWindow ||
+      event.data?.type !== "rsvp-form-height") return;
+
+  const height = Number(event.data.height);
+  if (!Number.isFinite(height)) return;
+  rsvpFrame.style.height = `${Math.min(Math.max(height, 600), 6000)}px`;
 });
 /* Programme modulaire
  * Pour ajouter, retirer ou réordonner une étape, modifiez uniquement ce tableau.
