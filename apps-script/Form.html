@@ -80,14 +80,13 @@
   </head>
   <body>
     <div id="form-content">
-      <p class="hint">Jusqu’à 10 invités par réponse.</p>
       <form id="rsvp-form">
         <div class="guest-list" id="guest-list"></div>
         <div class="guest-actions">
           <button class="secondary" id="add-guest" type="button">+ Ajouter un invité</button>
         </div>
         <div class="field">
-          <label for="group-note">Un message pour nous ? (facultatif)</label>
+          <label for="group-note">Avez vous un petit message pour nous ?</label>
           <textarea id="group-note" maxlength="1000"></textarea>
         </div>
         <button id="submit-button" type="submit" disabled>Envoyer ma réponse</button>
@@ -96,16 +95,16 @@
             <legend>Invité <span data-guest-number></span></legend>
             <div class="name-fields">
               <div class="field">
-                <label data-first-name-label>Prénom</label>
+                <label data-first-name-label>Prénom *</label>
                 <input data-first-name type="text" maxlength="100" autocomplete="off" required>
               </div>
               <div class="field">
-                <label data-last-name-label>Nom</label>
+                <label data-last-name-label>Nom *</label>
                 <input data-last-name type="text" maxlength="100" autocomplete="off" required>
               </div>
             </div>
             <fieldset class="attendance">
-              <legend>Serez-vous présent(e) ?</legend>
+              <legend>Serez-vous de la partie ? *</legend>
               <label class="choice">
                 <input data-attendance type="radio" value="yes" required>
                 <span>Oui, je serai là</span>
