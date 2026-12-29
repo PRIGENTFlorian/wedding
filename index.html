@@ -11,23 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section class="login-gate" id="login-gate" aria-labelledby="login-title">
-  <div class="login-card">
-    <p class="eyebrow">Invitation personnelle</p>
-    <h2 id="login-title">Bienvenue</h2>
-    <p>Connectez-vous avec l’identifiant indiqué sur votre invitation et le mot de passe commun.</p>
-    <form id="login-form">
-      <label for="guest-id">Identifiant</label>
-      <input id="guest-id" name="username" type="text" autocomplete="username" required>
-      <label for="guest-password">Mot de passe</label>
-      <input id="guest-password" name="password" type="password" autocomplete="current-password" required>
-      <button class="button primary" type="submit">Se connecter</button>
-      <p class="login-message" id="login-message" role="status" aria-live="polite"></p>
-    </form>
-    <p class="login-disclaimer">Cet écran est une commodité, pas une protection sécurisée des données.</p>
-  </div>
-</section>
-<div id="site-content" hidden>
+<div id="site-content">
 <header class="hero" id="accueil">
   <nav class="nav">
     <a class="brand" href="#accueil">L<span>&</span>F</a>
@@ -40,11 +24,6 @@
   <div class="shade"></div>
   <div class="hero-content reveal">
     <p class="eyebrow light">Nous avons le bonheur de vous convier à célébrer notre mariage</p>
-    <div class="invitation-personnelle" id="invitation-personnelle" hidden>
-      <p>Invitation pour</p>
-      <strong id="invitation-famille"></strong>
-      <span id="invitation-personnes"></span>
-    </div>
     <h1>Lucie<br /> <span>&</span> <br />Florian</h1>
     <div class="divider light"><i></i><b>✦</b><i></i></div>
     <p class="date"><b>14 mai 2027</b></p>
@@ -69,7 +48,7 @@
     <p>Merci de confirmer votre présence avant le <strong>14 janvier 2027</strong>.</p>
     <div class="deadline"><small>Date limite de réponse</small><strong>14 · 01 · 2027</strong></div>
     <p class="rsvp-setup-message" id="rsvp-setup-message">
-      Le questionnaire personnalisé sera disponible après la configuration de la connexion à la feuille.
+      Le questionnaire RSVP sera disponible après la configuration de l’application de réponse.
     </p>
     <iframe
       class="google-form"

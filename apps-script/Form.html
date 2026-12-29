@@ -8,12 +8,10 @@
       :root {
         color-scheme: light;
         --burgundy: #8e1029;
-        --cream: #fff8e8;
         --paper: #fffcf5;
         --ink: #3d292d;
         --muted: #7d6a6f;
         --line: rgba(142, 16, 41, .18);
-        --olive: #858550;
       }
       * { box-sizing: border-box; }
       body {
@@ -32,12 +30,11 @@
         background: var(--paper);
       }
       h1 {
-        margin: 0 0 8px;
+        margin: 0 0 20px;
         color: var(--burgundy);
         font: 500 clamp(2rem, 6vw, 3rem)/1.05 Georgia, serif;
         text-align: center;
       }
-      .intro, .status { color: var(--muted); text-align: center; }
       fieldset {
         margin: 24px 0;
         padding: 16px;
@@ -45,20 +42,15 @@
         border-radius: 8px;
       }
       legend { padding: 0 8px; color: var(--burgundy); font-weight: 700; }
-      .choice, .guest-choice {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        margin: 10px 0;
-      }
-      input[type="radio"], input[type="checkbox"] {
+      .choice { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; }
+      input[type="radio"] {
         width: 18px;
         height: 18px;
         margin: 3px 0 0;
         accent-color: var(--burgundy);
       }
-      .food-field { display: grid; gap: 6px; margin: 14px 0; }
-      .food-field label { font-weight: 600; }
+      .field { display: grid; gap: 6px; margin: 14px 0; }
+      .field label { font-weight: 600; }
       input[type="text"], textarea {
         width: 100%;
         padding: 10px 12px;
@@ -84,7 +76,7 @@
         cursor: pointer;
       }
       button:disabled { cursor: wait; opacity: .65; }
-      .status { min-height: 1.5em; margin-bottom: 0; }
+      .status { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); text-align: center; }
       .status.error { color: var(--burgundy); }
       [hidden] { display: none !important; }
     </style>
@@ -92,211 +84,80 @@
   <body>
     <main class="card">
       <h1>Votre réponse</h1>
-      <p class="intro" id="intro">Chargement de votre invitation…</p>
-      <form id="rsvp-form" hidden>
-        <fieldset id="attendance-fieldset">
-          <legend id="attendance-legend"></legend>
-          <div id="attendance-options"></div>
-        </fieldset>
-        <fieldset id="absent-fieldset" hidden>
-          <legend>Qui ne sera pas présent ?</legend>
-          <div id="absent-options"></div>
+      <form id="rsvp-form">
+        <div class="field">
+          <label for="guest-name">Votre nom</label>
+          <input id="guest-name" name="name" type="text" maxlength="200" autocomplete="name" required>
+        </div>
+        <fieldset>
+          <legend>Serez-vous présent(e) ?</legend>
+          <label class="choice">
+            <input type="radio" name="attendance" value="yes" required>
+            <span>Oui, je serai là</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="attendance" value="no" required>
+            <span>Non, je ne serai pas là</span>
+          </label>
         </fieldset>
         <fieldset id="food-fieldset" hidden>
           <legend>Restrictions alimentaires</legend>
-          <p>Indiquez les allergies ou régimes alimentaires des personnes présentes. Laissez vide si aucune précision n’est nécessaire.</p>
-          <div id="food-fields"></div>
+          <div class="field">
+            <label for="guest-food">Allergie ou régime (facultatif)</label>
+            <input id="guest-food" type="text" maxlength="500" autocomplete="off">
+          </div>
         </fieldset>
         <fieldset>
           <legend>Un message pour nous ?</legend>
-          <label for="guest-note">Précision ou message (facultatif)</label>
-          <textarea id="guest-note" maxlength="1000"></textarea>
+          <div class="field">
+            <label for="guest-note">Message (facultatif)</label>
+            <textarea id="guest-note" maxlength="1000"></textarea>
+          </div>
         </fieldset>
         <button id="submit-button" type="submit">Envoyer ma réponse</button>
       </form>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </main>
     <script>
-      const allowedParentOrigins = <?!= parentOriginsJson ?>;
-      const status = document.getElementById("status");
       const form = document.getElementById("rsvp-form");
-      const attendanceOptions = document.getElementById("attendance-options");
-      const absentFieldset = document.getElementById("absent-fieldset");
+      const status = document.getElementById("status");
       const foodFieldset = document.getElementById("food-fieldset");
-      let invitation = null;
-      let authPassword = "";
 
-      function showStatus(text, isError = false) {
-        status.textContent = text;
-        status.classList.toggle("error", isError);
-      }
-
-      function makeChoice(type, name, value, labelText) {
-        const label = document.createElement("label");
-        label.className = type === "checkbox" ? "guest-choice" : "choice";
-        const input = document.createElement("input");
-        input.type = type;
-        input.name = name;
-        input.value = value;
-        if (type === "radio") input.required = true;
-        const text = document.createElement("span");
-        text.textContent = labelText;
-        label.append(input, text);
-        return label;
-      }
-
-      function selectedPresentRows() {
-        if (!invitation.hasGroupId) {
-          return form.querySelector('input[name="single-attendance"]:checked')?.value === "yes"
-            ? [invitation.guests[0].rowNumber]
-            : [];
-        }
-
-        const response = form.querySelector('input[name="group-attendance"]:checked')?.value;
-        if (response === "all") return invitation.guests.map((guest) => guest.rowNumber);
-        if (response === "none") return [];
-        if (response !== "some") return null;
-
-        const absentRows = new Set(
-          [...document.querySelectorAll('input[name="absent-guest"]:checked')]
-            .map((input) => Number(input.value))
-        );
-        if (!absentRows.size || absentRows.size === invitation.guests.length) return null;
-        return invitation.guests
-          .filter((guest) => !absentRows.has(guest.rowNumber))
-          .map((guest) => guest.rowNumber);
-      }
-
-      function renderFoodFields() {
-        const presentRows = selectedPresentRows();
-        const fields = document.getElementById("food-fields");
-        fields.replaceChildren();
-        if (!presentRows?.length) {
-          foodFieldset.hidden = true;
-          return;
-        }
-
-        foodFieldset.hidden = false;
-        for (const guest of invitation.guests.filter((item) => presentRows.includes(item.rowNumber))) {
-          const wrapper = document.createElement("div");
-          wrapper.className = "food-field";
-          const label = document.createElement("label");
-          label.htmlFor = `food-${guest.rowNumber}`;
-          label.textContent = guest.firstName;
-          const input = document.createElement("input");
-          input.type = "text";
-          input.id = label.htmlFor;
-          input.maxLength = 500;
-          input.autocomplete = "off";
-          input.dataset.rowNumber = guest.rowNumber;
-          input.placeholder = "Allergie ou régime (facultatif)";
-          wrapper.append(label, input);
-          fields.append(wrapper);
-        }
-      }
-
-      function renderInvitation(data) {
-        invitation = data;
-        document.getElementById("intro").textContent =
-          `Réponse pour ${data.guests.map((guest) => guest.firstName).join(", ")}`;
-        document.getElementById("attendance-legend").textContent = data.hasGroupId
-          ? "Serez-vous présents pour célébrer ce jour avec nous ?"
-          : "Seras-tu présent(e) pour célébrer ce jour avec nous ?";
-
-        attendanceOptions.replaceChildren();
-        if (data.hasGroupId) {
-          attendanceOptions.append(
-            makeChoice("radio", "group-attendance", "all", "Oui, nous serons tous là"),
-            makeChoice("radio", "group-attendance", "some", "Certains d’entre nous seront là"),
-            makeChoice("radio", "group-attendance", "none", "Non, nous ne serons pas là")
-          );
-          for (const input of attendanceOptions.querySelectorAll('input[name="group-attendance"]')) {
-            input.addEventListener("change", () => {
-              const isPartial = input.value === "some" && input.checked;
-              absentFieldset.hidden = !isPartial;
-              if (!isPartial) {
-                document.querySelectorAll('input[name="absent-guest"]').forEach((checkbox) => {
-                  checkbox.checked = false;
-                });
-              }
-              renderFoodFields();
-            });
-          }
-
-          const absentOptions = document.getElementById("absent-options");
-          absentOptions.replaceChildren();
-          for (const guest of data.guests) {
-            const choice = makeChoice("checkbox", "absent-guest", guest.rowNumber, guest.firstName);
-            choice.querySelector("input").addEventListener("change", renderFoodFields);
-            absentOptions.append(choice);
-          }
-        } else {
-          attendanceOptions.append(
-            makeChoice("radio", "single-attendance", "yes", "Oui, je serai là"),
-            makeChoice("radio", "single-attendance", "no", "Non, je ne serai pas là")
-          );
-          for (const input of attendanceOptions.querySelectorAll('input[name="single-attendance"]')) {
-            input.addEventListener("change", renderFoodFields);
-          }
-        }
-
-        form.hidden = false;
-        showStatus("");
-      }
-
-      window.addEventListener("message", (event) => {
-        if (!allowedParentOrigins.includes(event.origin)) return;
-        if (!event.data || event.data.type !== "wedding-login") return;
-        authPassword = String(event.data.password || "");
-        showStatus("Chargement de votre invitation…");
-        google.script.run
-          .withSuccessHandler(renderInvitation)
-          .withFailureHandler((error) => showStatus(error.message, true))
-          .getInvitationData(String(event.data.identifier || ""), authPassword);
+      form.querySelectorAll('input[name="attendance"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          foodFieldset.hidden = input.value !== "yes" || !input.checked;
+          if (input.value !== "yes") document.getElementById("guest-food").value = "";
+        });
       });
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const attendanceResponse = invitation.hasGroupId
-          ? form.querySelector('input[name="group-attendance"]:checked')?.value
-          : form.querySelector('input[name="single-attendance"]:checked')?.value;
-        if (!attendanceResponse) {
-          showStatus("Choisissez une réponse sur votre présence.", true);
+        const attendance = form.querySelector('input[name="attendance"]:checked')?.value;
+        if (!attendance) {
+          status.textContent = "Choisissez votre présence.";
+          status.classList.add("error");
           return;
         }
 
-        const presentRows = selectedPresentRows();
-        if (presentRows === null) {
-          showStatus("Sélectionnez les personnes absentes, en laissant au moins une personne présente.", true);
-          return;
-        }
-
-        const foodByRow = {};
-        for (const input of document.querySelectorAll("#food-fields input")) {
-          foodByRow[input.dataset.rowNumber] = input.value.trim();
-        }
-        const partialAttendanceConfirmed = invitation.hasGroupId &&
-          form.querySelector('input[name="group-attendance"]:checked')?.value === "some";
         const button = document.getElementById("submit-button");
         button.disabled = true;
-        showStatus("Enregistrement de votre réponse…");
+        status.classList.remove("error");
+        status.textContent = "Enregistrement de votre réponse…";
 
         google.script.run
           .withSuccessHandler(() => {
             form.hidden = true;
-            showStatus("Merci, votre réponse a bien été enregistrée.");
+            status.textContent = "Merci, votre réponse a bien été enregistrée.";
           })
           .withFailureHandler((error) => {
             button.disabled = false;
-            showStatus(error.message || "Impossible d’enregistrer la réponse. Réessayez.", true);
+            status.textContent = error.message || "Impossible d’enregistrer la réponse. Réessayez.";
+            status.classList.add("error");
           })
           .submitRsvp({
-            identifier: invitation.identifier,
-            password: authPassword,
-            attendanceResponse,
-            presentRowNumbers: presentRows,
-            partialAttendanceConfirmed,
-            foodByRow,
+            name: document.getElementById("guest-name").value,
+            attendance,
+            food: document.getElementById("guest-food").value,
             note: document.getElementById("guest-note").value
           });
       });

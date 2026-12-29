@@ -4,15 +4,9 @@ const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.
 const menu=document.querySelector(".menu"),links=document.querySelector(".links");menu.onclick=()=>links.classList.toggle("open");links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
 const box=document.getElementById("lightbox"),pic=box.querySelector("img");document.querySelectorAll(".gallery-item").forEach(b=>b.onclick=()=>{pic.src=b.dataset.image;box.showModal()});box.querySelector("button").onclick=()=>box.close();box.onclick=e=>e.target===box&&box.close();
 
-/* Connexion de convenance uniquement : GitHub Pages expose ce code et le CSV.
- * Ne pas utiliser cette vérification pour protéger des données confidentielles.
- */
-const guestListUrl =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzBZ73RCzdztMxVx_nZFO8LRnOL9QTWGqS6iXu1Ed6W8PsmOz-J2-fPTaG9nSK7XbwSfnvy2EZljae/pub?gid=0&single=true&output=csv";
-const sharedGuestPassword = "140527";
 const rsvpAppUrl = "https://script.google.com/macros/s/AKfycbzOhlCitYPfCy7WZTAGe9_k7vfZLW3WPyzmPMgPFRaNRUF0DMG5-yA0jKFc6mcXVfbQqA/exec";
 
-function openRsvpForm(identifier, password) {
+function openRsvpForm() {
   const frame = document.getElementById("custom-rsvp-frame");
   const setupMessage = document.getElementById("rsvp-setup-message");
   if (!rsvpAppUrl.startsWith("https://script.google.com/macros/s/")) {
@@ -23,126 +17,9 @@ function openRsvpForm(identifier, password) {
 
   setupMessage.hidden = true;
   frame.hidden = false;
-  frame.addEventListener("load", () => {
-    frame.contentWindow.postMessage({
-      type: "wedding-login",
-      identifier,
-      password
-    }, "*");
-  });
   frame.src = rsvpAppUrl;
 }
-
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let value = "";
-  let quoted = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    if (char === '"') {
-      if (quoted && text[i + 1] === '"') {
-        value += '"';
-        i++;
-      } else {
-        quoted = !quoted;
-      }
-    } else if (char === "," && !quoted) {
-      row.push(value);
-      value = "";
-    } else if ((char === "\n" || char === "\r") && !quoted) {
-      if (char === "\r" && text[i + 1] === "\n") i++;
-      row.push(value);
-      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
-      row = [];
-      value = "";
-    } else {
-      value += char;
-    }
-  }
-  row.push(value);
-  if (row.some((cell) => cell.trim() !== "")) rows.push(row);
-  return rows;
-}
-
-async function handleGuestLogin(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const identifierInput = document.getElementById("guest-id");
-  const passwordInput = document.getElementById("guest-password");
-  const message = document.getElementById("login-message");
-  const submitButton = form.querySelector('button[type="submit"]');
-  const identifier = identifierInput.value.trim().toLocaleLowerCase("fr");
-
-  message.textContent = "";
-  if (!identifier) {
-    message.textContent = "Veuillez saisir votre identifiant.";
-    identifierInput.focus();
-    return;
-  }
-
-  if (passwordInput.value !== sharedGuestPassword) {
-    message.textContent = "Identifiant ou mot de passe incorrect.";
-    passwordInput.select();
-    return;
-  }
-
-  submitButton.disabled = true;
-  message.textContent = "Vérification en cours…";
-  const invitation = document.getElementById("invitation-personnelle");
-  const family = document.getElementById("invitation-famille");
-  const people = document.getElementById("invitation-personnes");
-
-  try {
-    const response = await fetch(guestListUrl);
-    if (!response.ok) throw new Error("Liste des invités inaccessible");
-
-    const rows = parseCsv(await response.text());
-    if (rows.length < 2) throw new Error("Liste des invités vide");
-
-    const headers = rows[0].map((header) =>
-      header.trim().replace(/^\uFEFF/, "").toLowerCase()
-    );
-    const idIndex = headers.indexOf("id");
-    const firstNameIndex = headers.indexOf("prenom");
-
-    if (idIndex < 0 || firstNameIndex < 0) {
-      throw new Error("Colonnes CSV invalides");
-    }
-
-    const guests = rows.slice(1).filter((row) => {
-      const id = (row[idIndex] || "").trim();
-      const firstName = (row[firstNameIndex] || "").trim();
-      const login = id || firstName;
-      return login.toLocaleLowerCase("fr") === identifier;
-    });
-    if (!guests.length) throw new Error("Invitation inconnue");
-
-    const names = guests
-      .map((guest) => (guest[firstNameIndex] || "").trim())
-      .filter(Boolean);
-
-    if (!names.length) throw new Error("Aucun prénom pour cette invitation");
-
-    family.hidden = true;
-    people.textContent = names.join(", ");
-    invitation.hidden = false;
-    openRsvpForm(identifierInput.value.trim(), passwordInput.value);
-    document.getElementById("login-gate").hidden = true;
-    document.getElementById("site-content").hidden = false;
-    message.textContent = "";
-  } catch (error) {
-    console.error(error);
-    message.textContent = error.message === "Invitation inconnue"
-      ? "Identifiant ou mot de passe incorrect."
-      : "Impossible de vérifier l’invitation. Réessayez plus tard.";
-  } finally {
-    submitButton.disabled = false;
-  }
-}
-
-document.getElementById("login-form").addEventListener("submit", handleGuestLogin);
+openRsvpForm();
 /* Programme modulaire
  * Pour ajouter, retirer ou réordonner une étape, modifiez uniquement ce tableau.
  * time, title, description et image sont indépendants du HTML.
